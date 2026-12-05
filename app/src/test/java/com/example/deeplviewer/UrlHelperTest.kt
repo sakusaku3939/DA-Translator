@@ -8,14 +8,14 @@ import org.junit.Test
 
 class UrlHelperTest {
     @Test
-    fun savedRegionalLanguagesProduceCanonicalPathsAndSharedTextUrls() {
-        val languages = listOf("en-US", "en-GB", "pt-BR", "pt-PT", "zh-Hans", "zh-Hant", "es-419")
+    fun savedRegionalLanguagesProduceHashStartUrlsAndSharedTextUrls() {
+        val languages = listOf("en-US", "en-GB", "pt-BR", "pt-PT", "zh-Hans", "zh-Hant", "es-419", "de-DE", "de-CH", "fr-CA")
         val text = "Hello / + # %\nworld"
         for (language in languages) {
             for (stored in listOf(language.lowercase(java.util.Locale.US), language.uppercase(java.util.Locale.US), language)) {
                 for (param in listOf("/l/ru/$stored", "#ru/$stored/")) {
                     val url = UrlHelper.buildPageUrl("translator", param, deviceLanguage = "en")
-                    assertEquals("https://www.deepl.com/translator/l/ru/$language", url)
+                    assertEquals("https://www.deepl.com/translator#ru/$language/", url)
                     assertEquals(url, UrlHelper.buildWebViewUrl(url, ""))
                     val saved = UrlHelper.extractUrlParam(url)
                     assertEquals(url, UrlHelper.buildPageUrl("translator", saved, deviceLanguage = "en"))
@@ -30,11 +30,11 @@ class UrlHelperTest {
 
     @Test
     fun sourceScriptAndDefaultTargetUseCanonicalCase() {
-        assertEquals("https://www.deepl.com/translator/l/zh-Hant/en-US",
+        assertEquals("https://www.deepl.com/translator#zh-Hant/en-US/",
             UrlHelper.buildPageUrl("translator", "/l/ZH-HANT/en-us", deviceLanguage = "en"))
-        assertEquals("https://www.deepl.com/translator/l/en/pt-BR",
+        assertEquals("https://www.deepl.com/translator#en/pt-BR/",
             UrlHelper.buildPageUrl("translator", null, deviceLanguage = "pt-br"))
-        assertEquals("https://www.deepl.com/translator/l/en/de",
+        assertEquals("https://www.deepl.com/translator#en/de/",
             UrlHelper.buildPageUrl("translator", null, deviceLanguage = "en-us"))
     }
 
@@ -55,7 +55,7 @@ class UrlHelperTest {
             .forEach { param ->
                 assertNull(param, UrlHelper.normalizeUrlParam(param))
                 assertEquals(
-                    "https://www.deepl.com/translator/l/en/ja",
+                    "https://www.deepl.com/translator#en/ja/",
                     UrlHelper.buildPageUrl("translator", param, deviceLanguage = "ja")
                 )
             }
@@ -78,7 +78,7 @@ class UrlHelperTest {
             assertNull(param, UrlHelper.normalizeUrlParam(param))
             assertNull(param, UrlHelper.extractUrlParam("https://www.deepl.com/ja/translator$param"))
             assertEquals(
-                "https://www.deepl.com/translator/l/en/ja",
+                "https://www.deepl.com/translator#en/ja/",
                 UrlHelper.buildPageUrl("translator", param, deviceLanguage = "ja")
             )
         }
@@ -118,7 +118,7 @@ class UrlHelperTest {
         // DeepL redirects unsupported UI languages to /en/<language>/..., which used to be blocked.
         listOf("ja", "da", "vi", "in", "iw", "fil", "en").forEach { deviceLanguage ->
             val translatorUrl = UrlHelper.buildPageUrl("translator", null, deviceLanguage = deviceLanguage)
-            assertTrue(translatorUrl, translatorUrl.startsWith("https://www.deepl.com/translator/l/en/"))
+            assertTrue(translatorUrl, translatorUrl.startsWith("https://www.deepl.com/translator#en/"))
             assertEquals("https://www.deepl.com/write",
                 UrlHelper.buildPageUrl("write", null, deviceLanguage = deviceLanguage))
         }
@@ -126,9 +126,9 @@ class UrlHelperTest {
 
     @Test
     fun legacyLanguageCodesBecomeDeepLCodes() {
-        assertEquals("https://www.deepl.com/translator/l/en/id",
+        assertEquals("https://www.deepl.com/translator#en/id/",
             UrlHelper.buildPageUrl("translator", null, deviceLanguage = "in"))
-        assertEquals("https://www.deepl.com/translator/l/en/he",
+        assertEquals("https://www.deepl.com/translator#en/he/",
             UrlHelper.buildPageUrl("translator", null, deviceLanguage = "iw"))
         assertEquals("/l/en/id", UrlHelper.normalizeUrlParam("/l/en/in"))
         assertEquals("/l/yi/he", UrlHelper.normalizeUrlParam("#ji/iw/"))

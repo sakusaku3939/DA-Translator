@@ -58,8 +58,9 @@ object UrlHelper {
             } else {
                 null
             }
+        // Language paths reject DeepL's regional codes such as de-DE, but the hash accepts them.
         val translatorParam = if (normalizedPageType == TRANSLATOR_PAGE_TYPE) {
-            normalizedUrlParam ?: ""
+            normalizedUrlParam?.let { "#${it.removePrefix("/l/")}/" } ?: ""
         } else {
             ""
         }
