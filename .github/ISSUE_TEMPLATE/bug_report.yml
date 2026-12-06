@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a problem with DA Translator
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, steps to reproduce, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - App version:
+        - Device:
+        - Android version:
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        1. Open Settings, either from the settings button in the app or by long-pressing the app icon.
+        2. Under "Diagnostics", tap "Save diagnostic logs" and save the zip file.
+        3. Drag and drop the file here.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
