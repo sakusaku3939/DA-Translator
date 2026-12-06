@@ -29,8 +29,14 @@ ws.onmessage = (m) => {
   const d = JSON.parse(m.data);
   if (d.id && pending.has(d.id)) { pending.get(d.id)(d.result); pending.delete(d.id); }
 };
-const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.value;
+// A command that gets no answer resolves to undefined so one stuck page cannot hang the job.
+const send = (method, params = {}) => new Promise((r) => {
+  const i = ++id;
+  const timer = setTimeout(() => { pending.delete(i); r(undefined); }, 20000);
+  pending.set(i, (v) => { clearTimeout(timer); r(v); });
+  ws.send(JSON.stringify({ id: i, method, params }));
+});
+const ev = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }))?.result?.value;
 const open = async (url) => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url }); };
 await send('Page.enable');
 
@@ -60,19 +66,23 @@ if (mode === 'list') {
     ...source.map((c) => ({ hash: `${c}/en-US/`, expectSource: c })),
   ].filter((_, i) => i % count === shard);
   const text = 'Hello world';
-  for (const c of cases) {
+  const attempt = async (c) => {
     await open(`https://www.deepl.com/de/translator#${c.hash}${encodeURIComponent(text)}`);
-    let ok = false;
     let state = '';
-    for (let i = 0; i < 24 && !ok; i++) {
+    for (let i = 0; i < 24; i++) {
       await sleep(500);
       const src = await ev(selected('source'));
       const tgt = await ev(selected('target'));
       const input = await ev(`(document.querySelector('[data-testid="translator-source-input"]')?.innerText || '').trim()`);
       state = `source=${src} target=${tgt} text=${JSON.stringify(input)}`;
-      ok = input === text && (!c.expectTarget || tgt === c.expectTarget) && (!c.expectSource || src === c.expectSource);
+      if (input === text && (!c.expectTarget || tgt === c.expectTarget) && (!c.expectSource || src === c.expectSource)) return { ok: true };
     }
-    if (!ok) { exitCode = 1; console.log(`FAIL #${c.hash} ${state}`); }
+    return { ok: false, state };
+  };
+  for (const c of cases) {
+    // One retry: a slow or stuck page load is not a language DeepL rejects.
+    const result = (await attempt(c)).ok ? { ok: true } : await attempt(c);
+    if (!result.ok) { exitCode = 1; console.log(`FAIL #${c.hash} ${result.state}`); }
   }
   console.log(`shard ${shard}: checked ${cases.length}, ${exitCode ? 'FAILED' : 'ok'}`);
 }
