@@ -12,8 +12,8 @@ android {
         applicationId = "com.sakusaku3939.datranslator"
         minSdk = 21
         targetSdk = 36
-        versionCode = 55
-        versionName = "11.1"
+        versionCode = 56
+        versionName = "11.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunner = "com.karumi.shot.ShotTestRunner"

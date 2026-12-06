@@ -1,0 +1,2 @@
+Fixed a "page not found" error when reopening the translator with regional target languages such as German (Germany), German (Switzerland), or French (Canada).
+Improved status bar icon visibility on Android 15 and later.
