@@ -12,6 +12,7 @@ import android.webkit.WebViewClient
 import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.example.deeplviewer.R
@@ -26,6 +27,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var webViewClient: MyWebViewClient
     private lateinit var startUrl: String
+    private var reloadPending = false
+    private var rendererFailures = 0
 
     val testWebViewClient: MyWebViewClient?
         get() = if (::webViewClient.isInitialized) webViewClient else null
@@ -52,10 +55,33 @@ class MainActivity : AppCompatActivity() {
      * was being translated. Used when the renderer process is gone and for the retry button.
      */
     fun reloadWebView() {
+        reloadPending = false
         val text = UrlHelper.extractText(webView.url) ?: extractReceivedText(intent, null)
         destroyWebView()
         initializeMainScreen()
         createWebView(text)
+    }
+
+    /**
+     * Called when the renderer process is gone. The WebView is replaced right away while the
+     * screen is visible, or on the next resume so the system is not asked for memory again from
+     * the background. Returns false when it keeps failing before any page finishes loading, so
+     * the caller shows the error screen instead of looping.
+     */
+    fun onRendererGone(): Boolean {
+        if (isFinishing || isDestroyed) return true
+        if (++rendererFailures > MAX_RENDERER_FAILURES) return false
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            reloadWebView()
+        } else {
+            reloadPending = true
+        }
+        return true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (reloadPending) reloadWebView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -156,6 +182,7 @@ class MainActivity : AppCompatActivity() {
         val attribution = findViewById<View>(R.id.attribution)
         webViewClient = MyWebViewClient(this)
         webViewClient.loadFinishedListener = {
+            rendererFailures = 0
             toolbar.visibility = View.VISIBLE
             attribution.visibility = View.VISIBLE
         }
@@ -225,5 +252,9 @@ class MainActivity : AppCompatActivity() {
             outState.putString("SavedText", UrlHelper.extractText(url) ?: "")
         }
 
+    }
+
+    private companion object {
+        const val MAX_RENDERER_FAILURES = 3
     }
 }

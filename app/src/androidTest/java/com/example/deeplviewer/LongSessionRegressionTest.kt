@@ -19,6 +19,7 @@ import com.example.deeplviewer.helper.UrlHelper
 import org.junit.After
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -113,6 +114,50 @@ class LongSessionRegressionTest {
                 }
                 replaced
             })
+        }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 26)
+    fun rendererGoneInBackgroundReplacesWebViewOnResume() {
+        val text = "こんにちは / background"
+        val intent = Intent(context, MainActivity::class.java).putExtra(Intent.EXTRA_TEXT, text)
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+            lateinit var oldWebView: WebView
+            scenario.onActivity { activity ->
+                oldWebView = activity.findViewById(R.id.webview)
+                oldWebView.stopLoading()
+            }
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.onActivity { activity ->
+                assertTrue(activity.testWebViewClient!!.onRenderProcessGone(oldWebView, rendererKilled))
+                assertSame("Nothing is reloaded while in the background",
+                    oldWebView, activity.findViewById<WebView>(R.id.webview))
+            }
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity { activity ->
+                assertNotSame(oldWebView, activity.findViewById<WebView>(R.id.webview))
+            }
+            assertTrue("The text must be loaded again", waitUntil { loadedText(scenario) == text })
+        }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 26)
+    fun repeatedRendererLossShowsErrorScreenInsteadOfLooping() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                repeat(3) {
+                    val webView = activity.findViewById<WebView>(R.id.webview)
+                    webView.stopLoading()
+                    activity.testWebViewClient!!.onRenderProcessGone(webView, rendererKilled)
+                    assertNotNull("Recovery must keep the translator", activity.findViewById<WebView>(R.id.webview))
+                }
+                val webView = activity.findViewById<WebView>(R.id.webview)
+                webView.stopLoading()
+                activity.testWebViewClient!!.onRenderProcessGone(webView, rendererKilled)
+                assertNotNull("The error screen must be shown", activity.findViewById<View>(R.id.reload))
+            }
         }
     }
 

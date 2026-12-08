@@ -37,6 +37,12 @@ class FloatingTextSelection : AppCompatActivity() {
         setContentView(R.layout.network_err)
     }
 
+    fun closeAfterRendererGone() {
+        popupDialog?.setOnDismissListener(null)
+        popupDialog?.dismiss()
+        finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
