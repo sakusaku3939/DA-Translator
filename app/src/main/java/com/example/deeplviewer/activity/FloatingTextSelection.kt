@@ -59,7 +59,7 @@ class FloatingTextSelection : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         if (::webView.isInitialized) {
-            CookieManagerHelper().saveCookies(this)
+            CookieManagerHelper().persistCookies(this)
         }
         finish()
     }
@@ -68,6 +68,7 @@ class FloatingTextSelection : AppCompatActivity() {
         if (::webView.isInitialized) {
             (webView.parent as? android.view.ViewGroup)?.removeView(webView)
             webView.destroy()
+            CookieManagerHelper().onScreenClosed(this, finishing = isFinishing)
         }
         super.onDestroy()
     }
@@ -93,6 +94,7 @@ class FloatingTextSelection : AppCompatActivity() {
      * Launches a popup with the DeepL WebView and the selected text
      */
     private fun launchPopup(initialText: String) {
+        CookieManagerHelper().onScreenOpened(this, restored = false)
         initializeWebView()
         setupWebViewClient()
 

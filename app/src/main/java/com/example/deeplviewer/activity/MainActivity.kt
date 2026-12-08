@@ -32,8 +32,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CookieManagerHelper().onScreenOpened(this, restored = savedInstanceState != null)
         initializeMainScreen()
-        createWebView(intent, savedInstanceState)
+        createWebView(extractReceivedText(intent, savedInstanceState))
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -43,7 +44,18 @@ class MainActivity : AppCompatActivity() {
             destroyWebView()
             initializeMainScreen()
         }
-        createWebView(intent)
+        createWebView(extractReceivedText(intent, null))
+    }
+
+    /**
+     * Replaces the WebView with a new one and loads the page again, keeping the text that
+     * was being translated. Used when the renderer process is gone and for the retry button.
+     */
+    fun reloadWebView() {
+        val text = UrlHelper.extractText(webView.url) ?: extractReceivedText(intent, null)
+        destroyWebView()
+        initializeMainScreen()
+        createWebView(text)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -53,13 +65,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         destroyWebView()
+        CookieManagerHelper().onScreenClosed(this, finishing = isFinishing)
         super.onDestroy()
     }
 
     override fun onPause() {
         super.onPause()
         try {
-            CookieManagerHelper().saveCookies(this)
+            CookieManagerHelper().persistCookies(this)
         } catch (e: Exception) {
             Log.w("MainActivity", "Cookie save failed", e)
         }
@@ -84,11 +97,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Creates and configures the WebView with the provided intent or saved instance state
+     * Creates and configures the WebView and loads the page with the provided text
      */
-    private fun createWebView(intent: Intent?, savedInstanceState: Bundle? = null) {
-        val receivedText = extractReceivedText(intent, savedInstanceState)
-
+    private fun createWebView(receivedText: String) {
         setupWebViewClient()
         setupCookies()
 

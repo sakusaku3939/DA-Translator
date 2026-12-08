@@ -153,7 +153,14 @@ class MyWebViewClient(
     @RequiresApi(26)
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         record("renderer_gone", view.url, mapOf("crashed" to detail.didCrash(), "priority" to detail.rendererPriorityAtExit()))
-        return super.onRenderProcessGone(view, detail)
+        // Returning false makes WebView kill the whole app, so the dead WebView is replaced
+        // (main screen) or closed with its popup instead.
+        if (activity is MainActivity) {
+            activity.reloadWebView()
+        } else {
+            activity.finish()
+        }
+        return true
     }
 
     private fun showErrorScreen(url: String) {
@@ -283,6 +290,10 @@ class MyWebViewClient(
     private inner class ReloadButtonListener : View.OnClickListener {
         override fun onClick(view: View) {
             record("retry_clicked", null)
+            if (activity is MainActivity) {
+                activity.reloadWebView()
+                return
+            }
             val i = Intent(activity, MainActivity::class.java)
             activity.finish()
             activity.overridePendingTransition(0, 0)
