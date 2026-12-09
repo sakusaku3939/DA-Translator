@@ -155,10 +155,10 @@ class MyWebViewClient(
         record("renderer_gone", view.url, mapOf("crashed" to detail.didCrash(), "priority" to detail.rendererPriorityAtExit()))
         // Returning false makes WebView kill the whole app, so the dead WebView is replaced
         // (main screen) or closed with its popup instead.
-        when (activity) {
-            is MainActivity -> if (!activity.onRendererGone()) showErrorScreen(view.url ?: "")
-            is com.example.deeplviewer.activity.FloatingTextSelection -> activity.closeAfterRendererGone()
-            else -> activity.finish()
+        if (activity is MainActivity) {
+            if (!activity.onRendererGone()) showErrorScreen(view.url ?: "")
+        } else if (activity is com.example.deeplviewer.activity.FloatingTextSelection) {
+            activity.closeAfterRendererGone()
         }
         return true
     }

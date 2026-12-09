@@ -50,7 +50,8 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (findViewById<WebView>(R.id.webview) !== webView) {
+        if (findViewById<WebView>(R.id.webview) !== webView || reloadPending) {
+            reloadPending = false
             destroyWebView()
             initializeMainScreen()
         }
