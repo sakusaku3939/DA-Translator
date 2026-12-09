@@ -2,6 +2,7 @@
     <string name="image">Изображение</string>
     <string name="copy_clipboard">Текст скопирован в буфер обмена</string>
     <string name="network_err">Не удалось подключиться к серверам DeepL</string>
+    <string name="renderer_err">Не удалось отобразить страницу</string>
     <string name="title_activity_settings">Настройки</string>
     <string name="themeSettings">Настройки темы</string>
     <string name="theme">Тема</string>

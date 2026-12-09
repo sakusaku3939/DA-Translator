@@ -2,6 +2,7 @@
     <string name="image">Immagine</string>
     <string name="copy_clipboard">Il Testo è stato Copiato</string>
     <string name="network_err">Oops, errore di connessione con il server DeepL</string>
+    <string name="renderer_err">Oops, impossibile visualizzare la pagina</string>
     <string name="title_activity_settings">Impostazioni</string>
     <string name="themeSettings">Impostazioni tema</string>
     <string name="theme">Tema</string>

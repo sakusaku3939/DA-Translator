@@ -10,8 +10,10 @@ import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageButton
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.example.deeplviewer.R
@@ -26,24 +28,69 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var webViewClient: MyWebViewClient
     private lateinit var startUrl: String
+    private var reloadPending = false
+    private var rendererFailures = 0
+    // Android 12+ moves the root activity to the background on back instead of finishing it,
+    // which would keep the cookies of a session the user left with back.
+    private val finishOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = finish()
+    }
 
     val testWebViewClient: MyWebViewClient?
         get() = if (::webViewClient.isInitialized) webViewClient else null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CookieManagerHelper().onScreenOpened(this, restored = savedInstanceState != null)
+        onBackPressedDispatcher.addCallback(this, finishOnBack)
         initializeMainScreen()
-        createWebView(intent, savedInstanceState)
+        createWebView(extractReceivedText(intent, savedInstanceState))
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (findViewById<WebView>(R.id.webview) !== webView) {
+        if (findViewById<WebView>(R.id.webview) !== webView || reloadPending) {
+            reloadPending = false
             destroyWebView()
             initializeMainScreen()
         }
-        createWebView(intent)
+        createWebView(extractReceivedText(intent, null))
+    }
+
+    /**
+     * Replaces the WebView with a new one and loads the page again, keeping the text that
+     * was being translated. Used when the renderer process is gone and for the retry button.
+     */
+    fun reloadWebView() {
+        reloadPending = false
+        val text = UrlHelper.extractText(webView.url) ?: extractReceivedText(intent, null)
+        destroyWebView()
+        initializeMainScreen()
+        createWebView(text)
+    }
+
+    /**
+     * Called when the renderer process is gone. The WebView is replaced right away while the
+     * screen is visible, or on the next resume so the system is not asked for memory again from
+     * the background. Returns false when it keeps failing before any page finishes loading, so
+     * the caller shows the error screen instead of looping.
+     */
+    fun onRendererGone(): Boolean {
+        if (isFinishing || isDestroyed) return true
+        if (++rendererFailures > MAX_RENDERER_FAILURES) return false
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            reloadWebView()
+        } else {
+            reloadPending = true
+        }
+        return true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        finishOnBack.isEnabled = CookieManagerHelper().isAutoDeleteEnabled(this)
+        if (reloadPending) reloadWebView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -53,13 +100,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         destroyWebView()
+        CookieManagerHelper().onScreenClosed(this, finishing = isFinishing)
         super.onDestroy()
     }
 
     override fun onPause() {
         super.onPause()
         try {
-            CookieManagerHelper().saveCookies(this)
+            CookieManagerHelper().persistCookies(this)
         } catch (e: Exception) {
             Log.w("MainActivity", "Cookie save failed", e)
         }
@@ -84,11 +132,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Creates and configures the WebView with the provided intent or saved instance state
+     * Creates and configures the WebView and loads the page with the provided text
      */
-    private fun createWebView(intent: Intent?, savedInstanceState: Bundle? = null) {
-        val receivedText = extractReceivedText(intent, savedInstanceState)
-
+    private fun createWebView(receivedText: String) {
         setupWebViewClient()
         setupCookies()
 
@@ -145,6 +191,7 @@ class MainActivity : AppCompatActivity() {
         val attribution = findViewById<View>(R.id.attribution)
         webViewClient = MyWebViewClient(this)
         webViewClient.loadFinishedListener = {
+            rendererFailures = 0
             toolbar.visibility = View.VISIBLE
             attribution.visibility = View.VISIBLE
         }
@@ -214,5 +261,9 @@ class MainActivity : AppCompatActivity() {
             outState.putString("SavedText", UrlHelper.extractText(url) ?: "")
         }
 
+    }
+
+    private companion object {
+        const val MAX_RENDERER_FAILURES = 3
     }
 }

@@ -3,6 +3,7 @@
     <string name="image">图片</string>
     <string name="copy_clipboard">文本已复制</string>
     <string name="network_err">哎呀，连接 DeepL 服务失败</string>
+    <string name="renderer_err">哎呀，页面显示失败</string>
     <string name="title_activity_settings">设置</string>
     <string name="themeSettings">主题设置</string>
     <string name="theme">主题</string>

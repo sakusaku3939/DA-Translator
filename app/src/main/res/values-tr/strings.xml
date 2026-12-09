@@ -2,6 +2,7 @@
     <string name="image">Resim</string>
     <string name="copy_clipboard">Metin kopyalandı</string>
     <string name="network_err">Eyvah! DeepL sunucusuna bağlanılamadı</string>
+    <string name="renderer_err">Eyvah! Sayfa görüntülenemedi</string>
     <string name="title_activity_settings">Ayarlar</string>
     <string name="themeSettings">Tema ayarları</string>
     <string name="theme">Tema</string>

@@ -3,6 +3,7 @@
     <string name="image">Obrázek</string>
     <string name="copy_clipboard">Text byl zkopírován</string>
     <string name="network_err">Ups, nepodařilo se připojit k serveru DeepL</string>
+    <string name="renderer_err">Ups, stránku se nepodařilo zobrazit</string>
     <string name="title_activity_settings">Nastavení</string>
     <string name="themeSettings">Nastavení motivu</string>
     <string name="theme">Motiv</string>

@@ -153,14 +153,22 @@ class MyWebViewClient(
     @RequiresApi(26)
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         record("renderer_gone", view.url, mapOf("crashed" to detail.didCrash(), "priority" to detail.rendererPriorityAtExit()))
-        return super.onRenderProcessGone(view, detail)
+        // Returning false makes WebView kill the whole app, so the dead WebView is replaced
+        // (main screen) or closed with its popup instead.
+        if (activity is MainActivity) {
+            if (!activity.onRendererGone()) showErrorScreen(view.url ?: "", R.string.renderer_err)
+        } else if (activity is com.example.deeplviewer.activity.FloatingTextSelection) {
+            activity.closeAfterRendererGone()
+        }
+        return true
     }
 
-    private fun showErrorScreen(url: String) {
+    private fun showErrorScreen(url: String, messageRes: Int = R.string.network_err) {
         if (activity is com.example.deeplviewer.activity.FloatingTextSelection) {
             activity.showNetworkError()
         } else {
             activity.setContentView(R.layout.network_err)
+            activity.findViewById<android.widget.TextView>(R.id.errText).setText(messageRes)
         }
         record("error_screen_shown", url)
         activity.findViewById<View>(R.id.save_diagnostics).setOnClickListener {
@@ -283,6 +291,10 @@ class MyWebViewClient(
     private inner class ReloadButtonListener : View.OnClickListener {
         override fun onClick(view: View) {
             record("retry_clicked", null)
+            if (activity is MainActivity) {
+                activity.reloadWebView()
+                return
+            }
             val i = Intent(activity, MainActivity::class.java)
             activity.finish()
             activity.overridePendingTransition(0, 0)

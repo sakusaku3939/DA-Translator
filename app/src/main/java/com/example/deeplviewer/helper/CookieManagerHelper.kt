@@ -13,6 +13,8 @@ class CookieManagerHelper {
         private fun getCookieManager(): CookieManager {
             return CookieManager.getInstance()
         }
+
+        private var openScreens = 0
     }
 
     fun addPrivacyCookie() {
@@ -24,13 +26,30 @@ class CookieManagerHelper {
         )
     }
 
-    fun saveCookies(context: Context) {
+    /**
+     * Call when a screen starts using the WebView. [restored] is true when the screen is
+     * recreated with its saved state, which continues the session it had before.
+     */
+    fun onScreenOpened(context: Context, restored: Boolean) {
+        // The previous session can end without onDestroy (e.g. the process was killed),
+        // so its cookies are deleted before the first screen of a new session loads.
+        if (openScreens == 0 && !restored) deleteCookiesIfAutoDeleteEnabled(context)
+        openScreens++
+    }
+
+    /**
+     * Call from onDestroy of a screen that called [onScreenOpened]. Cookies are deleted only
+     * when the last screen finishes, so a page that stays open keeps its DeepL session.
+     */
+    fun onScreenClosed(context: Context, finishing: Boolean) {
+        openScreens--
+        if (openScreens == 0 && finishing) deleteCookiesIfAutoDeleteEnabled(context)
+    }
+
+    private fun deleteCookiesIfAutoDeleteEnabled(context: Context) {
         if (isAutoDeleteEnabled(context)) {
             Diagnostics.event("cookie_auto_delete")
             clearCookies()
-        } else {
-            Diagnostics.event("cookie_flush")
-            getCookieManager().flush()
         }
     }
 
@@ -41,7 +60,7 @@ class CookieManagerHelper {
         }
     }
 
-    private fun isAutoDeleteEnabled(context: Context): Boolean =
+    fun isAutoDeleteEnabled(context: Context): Boolean =
         context.getSharedPreferences("config", Context.MODE_PRIVATE)
             .getBoolean(context.getString(R.string.key_auto_delete_cookies), false)
 

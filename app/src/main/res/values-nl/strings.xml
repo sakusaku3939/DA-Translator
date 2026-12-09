@@ -2,5 +2,6 @@
     <string name="image">Afbeelding</string>
     <string name="copy_clipboard">Tekst is gekopieerd</string>
     <string name="network_err">Oeps, geen verbinding met DeepL server</string>
+    <string name="renderer_err">Oeps, de pagina kan niet worden weergegeven</string>
     <string name="attribution">Onofficiële app die de DeepL-website gebruikt.</string>
 </resources>

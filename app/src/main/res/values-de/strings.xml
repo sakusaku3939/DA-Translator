@@ -2,6 +2,7 @@
     <string name="image">Bild</string>
     <string name="copy_clipboard">Text wurde kopiert</string>
     <string name="network_err">Hoppla, Verbindung zum DeepL-Server konnte nicht hergestellt werden</string>
+    <string name="renderer_err">Hoppla, die Seite konnte nicht angezeigt werden</string>
     <string name="title_activity_settings">Einstellungen</string>
     <string name="themeSettings">Design-Einstellungen</string>
     <string name="theme">Design</string>
