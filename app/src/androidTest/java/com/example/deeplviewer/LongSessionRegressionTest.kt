@@ -17,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.deeplviewer.activity.MainActivity
 import com.example.deeplviewer.helper.UrlHelper
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -167,6 +168,8 @@ class LongSessionRegressionTest {
                 webView.stopLoading()
                 activity.testWebViewClient!!.onRenderProcessGone(webView, rendererKilled)
                 assertNotNull("The error screen must be shown", activity.findViewById<View>(R.id.reload))
+                assertEquals(context.getString(R.string.renderer_err),
+                    activity.findViewById<android.widget.TextView>(R.id.errText).text.toString())
             }
         }
     }

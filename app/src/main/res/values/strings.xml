@@ -3,6 +3,7 @@
     <string name="image">Image</string>
     <string name="copy_clipboard">Text has been Copied</string>
     <string name="network_err">Oops, failed to connect to DeepL server</string>
+    <string name="renderer_err">Oops, failed to display the page</string>
     <string name="title_activity_settings">Settings</string>
     <string name="title_deepl_write">DeepL Write</string>
     <string name="themeSettings">Theme settings</string>

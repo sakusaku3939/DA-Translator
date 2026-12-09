@@ -2,5 +2,6 @@
     <string name="image">Imagen</string>
     <string name="copy_clipboard">El texto fue copiado</string>
     <string name="network_err">Vaya, hubo problemas al conectar con los servidores de DeepL</string>
+    <string name="renderer_err">Vaya, no se pudo mostrar la página</string>
     <string name="attribution">Aplicación no oficial que usa el sitio web de DeepL.</string>
 </resources>

@@ -156,18 +156,19 @@ class MyWebViewClient(
         // Returning false makes WebView kill the whole app, so the dead WebView is replaced
         // (main screen) or closed with its popup instead.
         if (activity is MainActivity) {
-            if (!activity.onRendererGone()) showErrorScreen(view.url ?: "")
+            if (!activity.onRendererGone()) showErrorScreen(view.url ?: "", R.string.renderer_err)
         } else if (activity is com.example.deeplviewer.activity.FloatingTextSelection) {
             activity.closeAfterRendererGone()
         }
         return true
     }
 
-    private fun showErrorScreen(url: String) {
+    private fun showErrorScreen(url: String, messageRes: Int = R.string.network_err) {
         if (activity is com.example.deeplviewer.activity.FloatingTextSelection) {
             activity.showNetworkError()
         } else {
             activity.setContentView(R.layout.network_err)
+            activity.findViewById<android.widget.TextView>(R.id.errText).setText(messageRes)
         }
         record("error_screen_shown", url)
         activity.findViewById<View>(R.id.save_diagnostics).setOnClickListener {
