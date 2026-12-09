@@ -60,7 +60,7 @@ class CookieManagerHelper {
         }
     }
 
-    private fun isAutoDeleteEnabled(context: Context): Boolean =
+    fun isAutoDeleteEnabled(context: Context): Boolean =
         context.getSharedPreferences("config", Context.MODE_PRIVATE)
             .getBoolean(context.getString(R.string.key_auto_delete_cookies), false)
 

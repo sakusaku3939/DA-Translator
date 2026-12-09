@@ -10,6 +10,7 @@ import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageButton
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
@@ -29,6 +30,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var startUrl: String
     private var reloadPending = false
     private var rendererFailures = 0
+    // Android 12+ moves the root activity to the background on back instead of finishing it,
+    // which would keep the cookies of a session the user left with back.
+    private val finishOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = finish()
+    }
 
     val testWebViewClient: MyWebViewClient?
         get() = if (::webViewClient.isInitialized) webViewClient else null
@@ -36,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CookieManagerHelper().onScreenOpened(this, restored = savedInstanceState != null)
+        onBackPressedDispatcher.addCallback(this, finishOnBack)
         initializeMainScreen()
         createWebView(extractReceivedText(intent, savedInstanceState))
     }
@@ -81,6 +88,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        finishOnBack.isEnabled = CookieManagerHelper().isAutoDeleteEnabled(this)
         if (reloadPending) reloadWebView()
     }
 

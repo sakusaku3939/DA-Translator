@@ -61,6 +61,16 @@ class LongSessionRegressionTest {
     }
 
     @Test
+    fun backFinishesActivityWhenAutoDeleteIsOn() {
+        config.edit { putBoolean(autoDeleteKey, true) }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { it.findViewById<WebView>(R.id.webview).stopLoading() }
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            assertTrue("Back must finish the activity", waitUntil { scenario.state == Lifecycle.State.DESTROYED })
+        }
+    }
+
+    @Test
     fun autoDeleteRemovesCookiesLeftByPreviousSessionBeforeLoading() {
         config.edit { putBoolean(autoDeleteKey, true) }
         CookieManager.getInstance().setCookie(DEEPL, "$TEST_COOKIE=1")
