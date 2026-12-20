@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.sakusaku3939.datranslator"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 36
         versionCode = 56
         versionName = "11.2"
