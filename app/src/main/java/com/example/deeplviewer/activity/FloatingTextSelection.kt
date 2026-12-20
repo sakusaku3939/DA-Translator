@@ -129,6 +129,7 @@ class FloatingTextSelection : AppCompatActivity() {
         webView = layout.findViewById<NestedScrollWebView>(R.id.webview)
 
         WebViewConfig.applyBasicSettings(webView)
+        WebViewConfig.applyOptimizedSettings(webView)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             val polyfillJs = assets.open("hide-elements.js").reader().use { it.readText() }
