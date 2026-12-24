@@ -2,7 +2,7 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 
-androidx-core-ktx = "1.16.0"
+androidx-core-ktx = "1.20.0"
 androidx-appcompat = "1.8.0"
 androidx-webkit = "1.13.0"
 androidx-preference = "1.2.1"
