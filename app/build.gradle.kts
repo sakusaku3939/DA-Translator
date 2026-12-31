@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId = "com.sakusaku3939.datranslator"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 36
-        versionCode = 56
-        versionName = "11.2"
+        versionCode = 57
+        versionName = "11.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunner = "com.karumi.shot.ShotTestRunner"
